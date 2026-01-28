@@ -2,26 +2,24 @@ pipeline {
     agent any
 
     environment {
-        APP_NAME = "python-docker-app"
-        IMAGE_NAME = "python-docker-app-image"
+        IMAGE_NAME = "python-docker-app"
         CONTAINER_NAME = "python-app"
         PORT = "5000"
     }
 
     stages {
 
-        stage("Clone Code from GitHub") {
+        stage("Clone Repo") {
             steps {
                 git branch: 'main',
                     url: 'https://github.com/yourusername/python-docker-app.git'
             }
         }
 
-        stage("Build Docker Image Locally") {
+        stage("Build Docker Image") {
             steps {
                 sh """
-                docker build -t $IMAGE_NAME:$BUILD_NUMBER .
-                docker tag $IMAGE_NAME:$BUILD_NUMBER $IMAGE_NAME:latest
+                docker build -t $IMAGE_NAME:latest .
                 """
             }
         }
@@ -35,7 +33,7 @@ pipeline {
             }
         }
 
-        stage("Run New Container") {
+        stage("Run Container") {
             steps {
                 sh """
                 docker run -d \
@@ -49,10 +47,7 @@ pipeline {
 
     post {
         success {
-            echo "✅ Application deployed successfully!"
-        }
-        failure {
-            echo "❌ Deployment failed"
+            echo "✅ Deployment completed successfully"
         }
     }
 }
