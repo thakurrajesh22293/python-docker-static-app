@@ -1,0 +1,58 @@
+pipeline {
+    agent any
+
+    environment {
+        APP_NAME = "python-docker-app"
+        IMAGE_NAME = "python-docker-app-image"
+        CONTAINER_NAME = "python-app"
+        PORT = "5000"
+    }
+
+    stages {
+
+        stage("Clone Code from GitHub") {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/yourusername/python-docker-app.git'
+            }
+        }
+
+        stage("Build Docker Image Locally") {
+            steps {
+                sh """
+                docker build -t $IMAGE_NAME:$BUILD_NUMBER .
+                docker tag $IMAGE_NAME:$BUILD_NUMBER $IMAGE_NAME:latest
+                """
+            }
+        }
+
+        stage("Stop Old Container") {
+            steps {
+                sh """
+                docker stop $CONTAINER_NAME || true
+                docker rm $CONTAINER_NAME || true
+                """
+            }
+        }
+
+        stage("Run New Container") {
+            steps {
+                sh """
+                docker run -d \
+                  --name $CONTAINER_NAME \
+                  -p $PORT:$PORT \
+                  $IMAGE_NAME:latest
+                """
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "✅ Application deployed successfully!"
+        }
+        failure {
+            echo "❌ Deployment failed"
+        }
+    }
+}
